@@ -1,0 +1,8 @@
+# docker compose up            -> run the published image
+# docker compose up --build    -> build locally from ros2/Dockerfile instead
+services:
+  mine-sim:
+    image: ghcr.io/mtilocca/autonomous_mining_vehicle/mine-sim-ros:latest
+    build:
+      context: .
+      dockerfile: ros2/Dockerfile
