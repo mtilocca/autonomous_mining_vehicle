@@ -26,7 +26,7 @@ ros2 launch mine_sim_ros demo.launch.py planner:=astar
 # or: ros2 topic pub --once /goal_pose geometry_msgs/PoseStamped "{header: {frame_id: map}, pose: {position: {x: 85.0, y: 85.0}}}"
 ```
 Docker: `docker build -f ros2/Dockerfile -t mine-sim-ros .` (pass `--build-arg ROS_DISTRO=lyrical` once the
-`osrf/ros:lyrical-desktop` tag exists for you; Jazzy is the default).
+`ros:lyrical-ros-base` tag exists for you; Jazzy is the default).
 
 ## Known limits (v0.1)
 - **Not yet run against a live ROS 2 install** (written on a machine without ROS). Compiles and is
