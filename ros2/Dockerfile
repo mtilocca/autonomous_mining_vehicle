@@ -1,6 +1,6 @@
 # Build context = repo root:  docker build -f ros2/Dockerfile -t mine-sim-ros .
 ARG ROS_DISTRO=jazzy
-FROM osrf/ros:${ROS_DISTRO}-desktop
+FROM ros:${ROS_DISTRO}-ros-base
 
 RUN apt-get update && apt-get install -y --no-install-recommends python3-pip python3-venv \
     && rm -rf /var/lib/apt/lists/*
