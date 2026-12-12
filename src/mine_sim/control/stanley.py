@@ -44,8 +44,14 @@ class StanleyLateralController:
     ) -> float:
         """Steering angle [rad]. ``(vehicle_x, vehicle_y)`` is the rear axle position."""
         pts = np.asarray(waypoints, dtype=float)
-        if len(pts) < 2:
-            raise ValueError("need at least two waypoints")
+        if len(pts) == 0:
+            raise ValueError("need at least one waypoint")
+        if len(pts) == 1:  # only the goal left: aim straight at it
+            self.last_cross_track = 0.0
+            self.last_segment = start_segment
+            to_goal = math.atan2(pts[0][1] - vehicle_y, pts[0][0] - vehicle_x)
+            delta = wrap_angle(to_goal - vehicle_heading)
+            return float(np.clip(delta, -self.max_steer, self.max_steer))
 
         fx = vehicle_x + self.wheelbase_length * math.cos(vehicle_heading)
         fy = vehicle_y + self.wheelbase_length * math.sin(vehicle_heading)

@@ -23,6 +23,8 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 110
 src = ["src", "tests"]
+# legacy demo scripts ported as-is from main; not yet cleaned up
+extend-exclude = ["examples/run_demo.py", "examples/compare_planners.py", "examples/vehicle_simulation.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

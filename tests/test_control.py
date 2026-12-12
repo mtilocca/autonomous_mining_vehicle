@@ -64,3 +64,10 @@ def test_bicycle_constant_steer_makes_circle():
     # after one full lap (2*pi*r/v seconds) returns near origin; here check radius from centre
     cx, cy = 0.0, r
     assert math.hypot(truck.x - cx, truck.y - cy) == pytest.approx(r, rel=0.01)
+
+
+def test_stanley_single_waypoint_aims_at_it():
+    c = StanleyLateralController(wheelbase_length=3.0)
+    assert c.compute_steering(0.0, 0.0, 0.0, [(10.0, 5.0)]) > 0
+    with pytest.raises(ValueError):
+        c.compute_steering(0.0, 0.0, 0.0, [])
