@@ -25,8 +25,15 @@ ros2 launch mine_sim_ros demo.launch.py planner:=astar
 # then: rviz2 -> Fixed Frame "map", add Map(/map), Path(/plan), TF; use "2D Goal Pose"
 # or: ros2 topic pub --once /goal_pose geometry_msgs/PoseStamped "{header: {frame_id: map}, pose: {position: {x: 85.0, y: 85.0}}}"
 ```
-Docker: `docker build -f ros2/Dockerfile -t mine-sim-ros .` (pass `--build-arg ROS_DISTRO=lyrical` once the
-`osrf/ros:lyrical-desktop` tag exists for you; Jazzy is the default).
+Docker, published image (multi-arch amd64/arm64, built by CI on every merge to `main`):
+```bash
+docker run --rm --name mine-sim ghcr.io/mtilocca/autonomous_mining_vehicle/mine-sim-ros:latest
+# in a second terminal, send a goal and watch the logs:
+docker exec mine-sim bash -lc 'source /opt/ros/jazzy/setup.bash && ros2 topic pub --once /goal_pose geometry_msgs/PoseStamped "{header: {frame_id: map}, pose: {position: {x: 85.0, y: 85.0}}}"'
+docker exec mine-sim bash -lc 'source /opt/ros/jazzy/setup.bash && ros2 param set /planner planner "rrt*"'   # switch planner at runtime
+```
+Docker, local build: `docker build -f ros2/Dockerfile -t mine-sim-ros .` (pass `--build-arg ROS_DISTRO=lyrical` once the
+`ros:lyrical-ros-base` tag exists for you; Jazzy is the default).
 
 ## Known limits (v0.1)
 - **Not yet run against a live ROS 2 install** (written on a machine without ROS). Compiles and is
