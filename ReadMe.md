@@ -21,7 +21,7 @@ This project simulates an autonomous mining truck capable of navigating complex 
 
 The system compares multiple path planning algorithms on the same terrain to find optimal routes:
 
-![Navigation Comparison](navigation_comparison.png)
+![Navigation Comparison](docs/navigation_comparison.png)
 
 *Figure 1: Comprehensive comparison of A* and Dijkstra path planning algorithms showing 2D/3D views, path metrics, and individual algorithm performance on 100×100 terrain with 150 obstacles.*
 
@@ -34,7 +34,7 @@ The system compares multiple path planning algorithms on the same terrain to fin
 
 The vehicle dynamics and control system demonstrate autonomous navigation along the planned path:
 
-![Vehicle Simulation](vehicle_simulation.png)
+![Vehicle Simulation](docs/vehicle_simulation.png)
 
 *Figure 2: Vehicle path-following performance showing trajectory tracking, cross-track error, steering control, and comprehensive performance metrics over a complete navigation run.*
 
@@ -49,35 +49,20 @@ The vehicle dynamics and control system demonstrate autonomous navigation along 
 
 ```
 autonomous_mining_vehicle/
-├── low_level_control/          # Vehicle control systems
-│   ├── AdaptiveCruiseControl3D.py    # Longitudinal speed control with 3D awareness
-│   ├── PIDController.py               # Generic PID controller implementation
-│   └── StanleyLateralController.py   # Lateral path-following controller
-│
-├── navigation_algorithms/      # Path planning implementations
-│   ├── A_star.py                     # A* algorithm for grid-based planning
-│   ├── dijkstra.py                   # Dijkstra's shortest path algorithm
-│   └── rrt_star.py                   # RRT* for sampling-based planning
-│
-├── sensing/                    # Sensor simulation modules
-│   └── gps_sim.py                    # GPS-RTK simulator with realistic error models
-│
-├── vehicle_dynamics/           # Vehicle physics simulation
-│   └── vehicle_model.py              # 3D bicycle model with pitch/roll dynamics
-│
-├── terrain/                    # Terrain generation and management
-│   └── slopedTerrainModel.py         # Configurable 3D terrain with obstacles
-│
-├── src/                        # Integration and utilities
-│   ├── path_calculator.py            # Path planning interface
-│   ├── gps_path_calculator.py        # GPS-integrated navigation system
-│   ├── demo_navigation.py            # Navigation algorithm demonstration
-│   └── vehicle_simulation.py         # Vehicle path-following simulation
-│
-├── run_demo.py                 # Main demonstration script
-├── navigation_comparison.png   # Generated navigation visualization
-├── vehicle_simulation.png      # Generated vehicle performance visualization
-└── ReadMe.md                   # This file
+├── src/mine_sim/               # Installable package (pip install -e .)
+│   ├── terrain.py                    # TerrainMap: elevation grid, -1 = obstacle
+│   ├── planning/                     # Planner protocol; AStar, Dijkstra, RRTStar
+│   ├── control/                      # PIDController, StanleyLateralController, AdaptiveCruiseControl3D
+│   ├── dynamics/                     # BicycleModel3D
+│   ├── sensing/                      # GPSRTKSimulator (seedable)
+│   ├── navigation.py                 # NavigationSystem: plan -> follow (GPS-in-the-loop) -> replan
+│   ├── geo.py                        # local ENU <-> lat/lon
+│   └── viz.py                        # matplotlib plots (optional)
+├── examples/                   # run_demo.py, compare_planners.py, vehicle_simulation.py, demo_navigation.py
+├── tests/                      # pytest suite (run in CI)
+├── ros2/                       # mine_sim_ros: rclpy nodes (see ros2/README.md)
+├── data/                       # sample terrain .npy files
+└── docs/                       # figures
 ```
 
 ## 🛠️ Components
@@ -187,17 +172,22 @@ git clone https://github.com/mtilocca/autonomous_mining_vehicle.git
 cd autonomous_mining_vehicle
 ```
 
-2. **Install dependencies**
+2. **Install** (Python >= 3.10)
 ```bash
-pip install numpy matplotlib scipy
+python -m venv .venv && source .venv/bin/activate
+pip install -e '.[dev]'
+pytest -q && ruff check .
 ```
 
-3. **Run the demonstration**
+3. **Run the demonstrations**
 ```bash
-python3 run_demo.py
+python examples/run_demo.py                       # planner comparison + vehicle following (writes PNGs to cwd)
+python examples/demo_navigation.py --planner astar # GPS-in-the-loop navigation, also dijkstra | rrt*
 ```
 
 ## 📊 Performance Benchmarks
+
+> Figures below were measured with the pre-refactor planners/controller (2.44 m mean cross-track error came from the old nearest-waypoint Stanley). Re-run the demos to regenerate with `mine_sim`; tables not yet refreshed.
 
 ### Navigation Algorithm Comparison
 
@@ -239,7 +229,7 @@ Test conditions: 2.5m wheelbase, 1.5 m/s velocity, controller gain 0.5
 
 ```bash
 # Run full demo (generates both visualizations above)
-python3 run_demo.py
+python examples/run_demo.py
 ```
 
 This will:
@@ -280,6 +270,10 @@ After running `run_demo.py`, you'll have:
 - [ ] Vehicle-to-infrastructure (V2I) communication
 
 ### In Development
+- [x] Package, tests, CI
+- [x] ROS 2 wrapper nodes (`ros2/`, untested on a live install)
+- [ ] C++ planning core (nanobind)
+- [ ] Hybrid A* + slope-aware traversability cost
 - [ ] Hybrid A*/RRT* planner for complex scenarios
 - [ ] Model Predictive Control (MPC) integration
 - [ ] SLAM (Simultaneous Localization and Mapping)
