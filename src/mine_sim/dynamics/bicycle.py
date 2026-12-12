@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 import math
+
 
 class BicycleModel3D:
     def __init__(self, length: float = 2.0, velocity: float = 0.0, heading: float = 0.0, pitch: float = 0.0, roll: float = 0.0, x: float = 0.0, y: float = 0.0, z: float = 0.0) -> None:

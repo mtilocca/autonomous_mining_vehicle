@@ -1,40 +1,49 @@
 # Autonomous Mine Truck Simulation
 
-This project aims to simulate an autonomous truck navigating through a mining environment. The simulation includes vehicle dynamics, sensing capabilities, and navigation algorithms to enable the truck to autonomously traverse the terrain while avoiding obstacles. The project is structured to modularize different aspects of the simulation, including low-level control, navigation, and vehicle dynamics.
+Simulation of an autonomous haul truck: terrain with obstacles, path planning (A*, Dijkstra, RRT*),
+Stanley/PID control, bicycle-model dynamics and a GPS-RTK sensor model, plus ROS 2 wrapper nodes.
 
-## Project Structure
+## Layout
 
-The project is organized into several directories, each containing scripts related to different aspects of the simulation:
+```
+src/mine_sim/
+  terrain.py        TerrainMap (elevation grid, -1 = obstacle)
+  planning/         Planner protocol; AStar, Dijkstra, RRTStar
+  control/          PIDController, StanleyLateralController, AdaptiveCruiseControl3D
+  dynamics/         BicycleModel3D
+  sensing/          GPSRTKSimulator (quality-dependent noise, seedable)
+  navigation.py     NavigationSystem: plan -> follow (GPS-in-the-loop) -> replan
+  geo.py            local ENU <-> lat/lon
+  viz.py            matplotlib plots (optional)
+examples/           demo_navigation.py
+tests/              pytest suite
+ros2/               mine_sim_ros: rclpy nodes (see ros2/README.md)
+data/               sample terrain .npy files
+```
 
-- `low_level_control/`: Contains controllers that manage the vehicle's motion.
-  - `lateral_controller.py`: Manages the vehicle's steering to follow a planned path.
-  - `longitudinal_controller.py`: Controls the vehicle's speed to maintain a constant velocity.
-- `navigation_algorithms/`: Includes algorithms for path planning and navigation.
-  - `A_star.py`: Implements the A* algorithm for grid-based path planning.
-  - `rrt_star.py`: Contains the RRT* algorithm for path planning in continuous spaces.
-- `sensing/`: (Intended for future development) Will include scripts related to the vehicle's sensing capabilities, such as LiDAR and GPS data processing.
-- `src/`: (Intended for additional source files) Can be used for supplementary scripts and utilities.
-- `terrain/`: (Intended for terrain data and simulation) Will hold data and scripts related to the simulated mining environment.
-- `vehicle_dynamics/`: Contains the simulation of the vehicle's physical behavior.
-  - `vehicle_model.py`: Simulates the vehicle dynamics using a bicycle model.
+## Quick start
 
-## Getting Started
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e '.[dev]'
+pytest -q && ruff check .
+python examples/demo_navigation.py --planner astar          # or dijkstra | rrt*
+```
 
-### Prerequisites
+```python
+from mine_sim import TerrainMap
+from mine_sim.planning import AStar
+from mine_sim.navigation import NavigationSystem, summarize
 
-- Python 3.x
-- NumPy
-- Matplotlib (for visualization)
-- Any additional libraries required by specific scripts (e.g., `paho-mqtt` for sensor simulations).
+tm = TerrainMap(100, 100, seed=0); tm.add_random_obstacles(100)
+nav = NavigationSystem(tm, AStar(), seed=0)
+nav.plan((10, 10), (85, 85))
+print(summarize(nav, nav.run()))
+```
 
-### Installation
+Any object with `plan(terrain, start, goal) -> path | None` is a valid planner.
 
-1. Clone the repository to your local machine.
-2. Ensure you have Python installed, and install any dependencies as needed.
-
-## Future Work
-
-- **Sensing Module Development**: Integration of LiDAR and GPS data processing to enhance the vehicle's environmental awareness.
-- **Terrain Simulation**: Incorporation of more complex terrain data to simulate a variety of mining environments.
-- **Improved Navigation Algorithms**: Exploration of additional path planning and navigation algorithms for optimized performance.
-
+## Roadmap
+1. ~~Package, tests, CI~~ (done)
+2. C++ core (`nanobind`) for planners / sensors / batched dynamics
+3. Hybrid A*, slope-aware traversability cost, better vehicle dynamics, ROS 2 / Nav2 integration

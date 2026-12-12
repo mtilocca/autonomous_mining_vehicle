@@ -1,3 +1,6 @@
+from __future__ import annotations
+
+
 class AdaptiveCruiseControl3D:
     def __init__(self, target_speed, time_gap, max_acceleration, max_deceleration):
         """
